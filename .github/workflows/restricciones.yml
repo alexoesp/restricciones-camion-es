@@ -20,7 +20,7 @@ jobs:
              && curl -fsSL --retry 2 --max-time 60 -o espana.poly https://download.geofabrik.de/europe/spain.poly; then
             echo "FUENTE=download.geofabrik.de" >> "$GITHUB_ENV"
           else
-            echo "Geofabrik no responde: uso el espejo de OpenStreetMap Francia"
+            echo "Geofabrik no responde o va a menos de 2 MB/s: uso el espejo de OpenStreetMap Francia"
             curl -fsSL --retry 2 --connect-timeout 30 --speed-limit 200000 --speed-time 120 --max-time 2400 -o espana.osm.pbf https://download.openstreetmap.fr/extracts/europe/spain-latest.osm.pbf
             curl -fsSL --retry 2 --max-time 60 -o espana.poly https://download.openstreetmap.fr/polygons/europe/spain.poly
             echo "FUENTE=download.openstreetmap.fr" >> "$GITHUB_ENV"
