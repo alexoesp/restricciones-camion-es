@@ -1,0 +1,45 @@
+name: Restricciones de España (cada semana)
+on:
+  schedule:
+    - cron: '17 4 * * 1'      # lunes a las 04:17 UTC (Geofabrik publica el extracto de cada noche hacia las 01-03 UTC)
+  workflow_dispatch:           # botón «Run workflow» para lanzarlo a mano
+permissions:
+  contents: write              # para guardar el archivo nuevo en este repositorio
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar osmium
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: Descargar el extracto de España (Geofabrik; si falla o va a menos de 2 MB/s, el espejo de OpenStreetMap Francia)
+        run: |
+          set -e
+          if curl -fsSL --connect-timeout 30 --speed-limit 2000000 --speed-time 60 --max-time 1800 -o espana.osm.pbf https://download.geofabrik.de/europe/spain-latest.osm.pbf \
+             && curl -fsSL --retry 2 --max-time 60 -o espana.poly https://download.geofabrik.de/europe/spain.poly; then
+            echo "FUENTE=download.geofabrik.de" >> "$GITHUB_ENV"
+          else
+            echo "Geofabrik no responde: uso el espejo de OpenStreetMap Francia"
+            curl -fsSL --retry 2 --connect-timeout 30 --speed-limit 200000 --speed-time 120 --max-time 2400 -o espana.osm.pbf https://download.openstreetmap.fr/extracts/europe/spain-latest.osm.pbf
+            curl -fsSL --retry 2 --max-time 60 -o espana.poly https://download.openstreetmap.fr/polygons/europe/spain.poly
+            echo "FUENTE=download.openstreetmap.fr" >> "$GITHUB_ENV"
+          fi
+          ls -l espana.osm.pbf espana.poly
+          echo "FECHA=$(osmium fileinfo -g header.option.osmosis_replication_timestamp espana.osm.pbf)" >> "$GITHUB_ENV"
+      - name: Sacar las restricciones para camiones
+        run: |
+          set -e
+          osmium tags-filter -O -o camion.osm.pbf espana.osm.pbf \
+            w/maxheight,maxweight,maxwidth,maxlength,maxaxleload,hgv,hazmat,hazmat:water,hazmat:explosive,hazmat:A,hazmat:B,hazmat:C,hazmat:D,hazmat:E \
+            n/maxheight,maxweight,maxwidth,maxlength n/barrier=toll_booth
+          osmium export -O -f geojsonseq --add-unique-id=type_id -o camion.geojsonseq camion.osm.pbf
+          python3 hacer_restricciones.py camion.geojsonseq espana.poly "$FECHA" "$FUENTE" restricciones-es.json.gz
+          cat restricciones-es-estado.json
+      - name: Guardar el archivo nuevo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add restricciones-es.json.gz restricciones-es-estado.json
+          git commit -m "Restricciones de España: datos de $FECHA ($FUENTE)" || echo "Sin cambios"
+          git push
