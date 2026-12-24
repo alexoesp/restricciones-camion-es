@@ -1,0 +1,47 @@
+name: Mapa de rutas de España (cada mes)
+on:
+  schedule:
+    - cron: '37 3 2 * *'      # día 2 de cada mes a las 03:37 UTC
+  workflow_dispatch:           # botón «Run workflow» para lanzarlo a mano
+permissions:
+  contents: write              # para publicar la entrega y guardar rutas-es-estado.json
+jobs:
+  mapa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Instalar las herramientas
+        run: pip install pyvalhalla==3.9.3 osmium==4.4.0
+      - name: Descargar España y Canarias (Geofabrik; si falla o va a menos de 2 MB/s, el espejo de OpenStreetMap Francia)
+        run: |
+          set -e
+          baja() {   # nombre, Geofabrik, espejo
+            curl -fsSL --connect-timeout 30 --speed-limit 2000000 --speed-time 60 --max-time 1800 -o "$1" "https://download.geofabrik.de/$2" \
+              || curl -fsSL --retry 2 --connect-timeout 30 --speed-limit 200000 --speed-time 120 --max-time 2400 -o "$1" "https://download.openstreetmap.fr/extracts/$3"
+          }
+          baja espana.osm.pbf europe/spain-latest.osm.pbf europe/spain-latest.osm.pbf
+          baja canarias.osm.pbf africa/canary-islands-latest.osm.pbf africa/spain/canarias-latest.osm.pbf
+          ls -l ./*.osm.pbf
+          echo "FECHA=$(python3 -c "import osmium; print(osmium.io.Reader('espana.osm.pbf').header().get('osmosis_replication_timestamp'))")" >> "$GITHUB_ENV"
+          echo "ETIQUETA=mapa-rutas-$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+      - name: Fabricar y comprobar el mapa
+        run: python3 hacer_mapa_rutas.py mapa "$FECHA" "$ETIQUETA" espana.osm.pbf canarias.osm.pbf
+      - name: Publicar los trozos y, solo después, el archivo que los anuncia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release create "$ETIQUETA" --title "Mapa de rutas de España (${FECHA%T*})" --latest=false \
+            --notes "Teselas de Valhalla para calcular rutas de camión sin conexión, hechas con hacer_mapa_rutas.py. Datos: © OpenStreetMap contributors, ODbL 1.0. Lista de trozos y SHA-256 en rutas-es-estado.json." \
+            mapa/rutas-es-*.xz
+          cp mapa/rutas-es-estado.json .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rutas-es-estado.json
+          git commit -m "Mapa de rutas de España: datos de $FECHA"
+          git pull --rebase
+          git push
