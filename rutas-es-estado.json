@@ -1,0 +1,97 @@
+{
+ "ver": 1,
+ "fecha": "2026-12-23T21:21:27Z",
+ "generado": "2026-12-24T15:54:51Z",
+ "licencia": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+ "motor": "Valhalla 3.9.3",
+ "base": "https://github.com/alexoesp/restricciones-camion-es/releases/download/mapa-rutas-2026-12-24/",
+ "mide": 878807040,
+ "sha256": "8c7f3cdecfdc870d8817375a700d7852b8c254e3865bb8770b4ced7f26a3d57b",
+ "bytes": 254944308,
+ "trozos": [
+  {
+   "nombre": "rutas-es-00.xz",
+   "bytes": 19767892,
+   "sha256": "36ac0ab33baec1858f44c4cab0d838a5e49aeae46aaab82ec624cd0571f5c99a",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-01.xz",
+   "bytes": 19419372,
+   "sha256": "16e010599ceedbc74d5afe383fa903dc991247e269975e2c7e2652ff7939df64",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-02.xz",
+   "bytes": 21023800,
+   "sha256": "ba812c84dcbd73610d8e8c5d35bc3a58f743af494be994170ef634da12beb1d8",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-03.xz",
+   "bytes": 21100560,
+   "sha256": "c31e3790216cda0eb8c0844e0eb73c9699294303c7df073108a013647a921641",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-04.xz",
+   "bytes": 18708888,
+   "sha256": "8ed8c1c930ce9241a68fb7dd3217e64d4263aa7f9caaf502ce6b7f37d5869d93",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-05.xz",
+   "bytes": 18221104,
+   "sha256": "9528d68acb981d3d38ef44f990a2d40f5012ed4471ad1e0b3f1ad82717ed72b8",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-06.xz",
+   "bytes": 19286144,
+   "sha256": "1d2bb6e5f9e11da3812c70e5427f0498a3b0667c628a8c550ddda5e543ee6264",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-07.xz",
+   "bytes": 18543092,
+   "sha256": "09fe3ae78d1c301219fc9693f2fb64736b516730375c26da7443e88ed6c0a2e3",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-08.xz",
+   "bytes": 18317020,
+   "sha256": "854d5530d02d0da985012736b40d65d625585551a43d7dcff88151a24f525d07",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-09.xz",
+   "bytes": 18853956,
+   "sha256": "d5b3aeaacd24ef86c41e3515b8aac3e080968c5187f5d63d1923c56aeab8d737",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-10.xz",
+   "bytes": 19390496,
+   "sha256": "59c17030c100f2ce2278aab783e608bee26566f9dd38c6fdd6c57d7f2b47a929",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-11.xz",
+   "bytes": 19660828,
+   "sha256": "fb6a4be0ce146c3c3a764e5d265d840f381d030a050d16b2d8c6eb45bb9ab1be",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-12.xz",
+   "bytes": 20714164,
+   "sha256": "8ef111cb863778bccafcc78e9b4a3ab099fecbe9f0389b5e1c448c14ccae1a3e",
+   "mide": 67108864
+  },
+  {
+   "nombre": "rutas-es-13.xz",
+   "bytes": 1936992,
+   "sha256": "3f20a9f3bf0ca278dc061387e47381c6277bd8f005765d7969bd4eda4676ae6d",
+   "mide": 6391808
+  }
+ ]
+}
